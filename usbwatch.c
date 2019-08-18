@@ -9,6 +9,9 @@
 #include <unistd.h>
 #include <time.h>
 
+#define MAX_RULES 64
+#define MAX_CMD_LEN 512
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
