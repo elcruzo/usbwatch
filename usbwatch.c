@@ -19,6 +19,13 @@ typedef struct {
     char on_disconnect[MAX_CMD_LEN];
 } rule_t;
 
+typedef struct {
+    io_object_t notification;
+    uint16_t vendor_id;
+    uint16_t product_id;
+    char name[256];
+} device_t;
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
