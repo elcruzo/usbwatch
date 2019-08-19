@@ -12,6 +12,13 @@
 #define MAX_RULES 64
 #define MAX_CMD_LEN 512
 
+typedef struct {
+    uint16_t vendor_id;
+    uint16_t product_id;
+    char on_connect[MAX_CMD_LEN];
+    char on_disconnect[MAX_CMD_LEN];
+} rule_t;
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
