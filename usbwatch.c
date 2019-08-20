@@ -26,6 +26,9 @@ typedef struct {
     char name[256];
 } device_t;
 
+static rule_t rules[MAX_RULES];
+static int rule_count = 0;
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
