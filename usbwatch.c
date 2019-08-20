@@ -28,6 +28,8 @@ typedef struct {
 
 static rule_t rules[MAX_RULES];
 static int rule_count = 0;
+static IONotificationPortRef notify_port;
+static io_iterator_t added_iter;
 
 int main(int argc, char** argv) {
     printf("usbwatch\n");
