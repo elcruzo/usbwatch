@@ -37,6 +37,7 @@ static void log_event(const char* event, const char* device, uint16_t vid, uint1
     struct tm* t = localtime(&now);
     printf("[%02d:%02d:%02d] %s: %s (vid=%04x pid=%04x)\n",
            t->tm_hour, t->tm_min, t->tm_sec, event, device, vid, pid);
+    fflush(stdout);
 }
 
 int main(int argc, char** argv) {
