@@ -32,6 +32,13 @@ static IONotificationPortRef notify_port;
 static io_iterator_t added_iter;
 static volatile sig_atomic_t running = 1;
 
+static void log_event(const char* event, const char* device, uint16_t vid, uint16_t pid) {
+    time_t now = time(NULL);
+    struct tm* t = localtime(&now);
+    printf("[%02d:%02d:%02d] %s: %s (vid=%04x pid=%04x)\n",
+           t->tm_hour, t->tm_min, t->tm_sec, event, device, vid, pid);
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
