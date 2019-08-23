@@ -40,6 +40,10 @@ static void log_event(const char* event, const char* device, uint16_t vid, uint1
     fflush(stdout);
 }
 
+static void signal_handler(int sig) {
+    running = 0;
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
