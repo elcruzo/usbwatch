@@ -44,6 +44,16 @@ static void signal_handler(int sig) {
     running = 0;
 }
 
+static uint16_t get_device_property(io_service_t device, CFStringRef key) {
+    CFNumberRef num = IORegistryEntryCreateCFProperty(device, key, kCFAllocatorDefault, 0);
+    uint16_t value = 0;
+    if (num) {
+        CFNumberGetValue(num, kCFNumberSInt16Type, &value);
+        CFRelease(num);
+    }
+    return value;
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
