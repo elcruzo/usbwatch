@@ -54,6 +54,17 @@ static uint16_t get_device_property(io_service_t device, CFStringRef key) {
     return value;
 }
 
+static void get_device_name(io_service_t device, char* name, size_t len) {
+    CFStringRef cf_name = IORegistryEntryCreateCFProperty(device, 
+        CFSTR(kUSBProductString), kCFAllocatorDefault, 0);
+    if (cf_name) {
+        CFStringGetCString(cf_name, name, len, kCFStringEncodingUTF8);
+        CFRelease(cf_name);
+    } else {
+        strncpy(name, "Unknown Device", len);
+    }
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
