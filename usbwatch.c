@@ -65,6 +65,16 @@ static void get_device_name(io_service_t device, char* name, size_t len) {
     }
 }
 
+static rule_t* find_rule(uint16_t vid, uint16_t pid) {
+    for (int i = 0; i < rule_count; i++) {
+        if ((rules[i].vendor_id == 0 || rules[i].vendor_id == vid) &&
+            (rules[i].product_id == 0 || rules[i].product_id == pid)) {
+            return &rules[i];
+        }
+    }
+    return NULL;
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
