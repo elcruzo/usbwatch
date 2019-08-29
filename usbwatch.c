@@ -75,6 +75,43 @@ static rule_t* find_rule(uint16_t vid, uint16_t pid) {
     return NULL;
 }
 
+static void expand_variables(const char* cmd, char* out, size_t len,
+                             const char* device, uint16_t vid, uint16_t pid) {
+    char vid_str[8], pid_str[8];
+    snprintf(vid_str, sizeof(vid_str), "%04x", vid);
+    snprintf(pid_str, sizeof(pid_str), "%04x", pid);
+    
+    const char* src = cmd;
+    char* dst = out;
+    char* end = out + len - 1;
+    
+    while (*src && dst < end) {
+        if (strncmp(src, "${DEVICE}", 9) == 0) {
+            size_t n = strlen(device);
+            if (dst + n < end) {
+                strcpy(dst, device);
+                dst += n;
+            }
+            src += 9;
+        } else if (strncmp(src, "${VID}", 6) == 0) {
+            if (dst + 4 < end) {
+                strcpy(dst, vid_str);
+                dst += 4;
+            }
+            src += 6;
+        } else if (strncmp(src, "${PID}", 6) == 0) {
+            if (dst + 4 < end) {
+                strcpy(dst, pid_str);
+                dst += 4;
+            }
+            src += 6;
+        } else {
+            *dst++ = *src++;
+        }
+    }
+    *dst = '\0';
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
