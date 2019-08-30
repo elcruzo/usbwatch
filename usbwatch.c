@@ -112,6 +112,12 @@ static void expand_variables(const char* cmd, char* out, size_t len,
     *dst = '\0';
 }
 
+static void run_command(const char* cmd, const char* device, uint16_t vid, uint16_t pid) {
+    char expanded[MAX_CMD_LEN];
+    expand_variables(cmd, expanded, sizeof(expanded), device, vid, pid);
+    system(expanded);
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
