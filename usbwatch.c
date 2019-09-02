@@ -118,6 +118,23 @@ static void run_command(const char* cmd, const char* device, uint16_t vid, uint1
     system(expanded);
 }
 
+static void device_removed(void* refcon, io_service_t service,
+                           natural_t type, void* arg) {
+    device_t* dev = (device_t*)refcon;
+    
+    if (type == kIOMessageServiceIsTerminated) {
+        log_event("disconnected", dev->name, dev->vendor_id, dev->product_id);
+        
+        rule_t* rule = find_rule(dev->vendor_id, dev->product_id);
+        if (rule && rule->on_disconnect[0]) {
+            run_command(rule->on_disconnect, dev->name, dev->vendor_id, dev->product_id);
+        }
+        
+        IOObjectRelease(dev->notification);
+        free(dev);
+    }
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
