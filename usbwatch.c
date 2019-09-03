@@ -135,6 +135,23 @@ static void device_removed(void* refcon, io_service_t service,
     }
 }
 
+static void device_added(void* refcon, io_iterator_t iterator) {
+    io_service_t device;
+    
+    while ((device = IOIteratorNext(iterator))) {
+        device_t* dev = calloc(1, sizeof(device_t));
+        
+        dev->vendor_id = get_device_property(device, CFSTR(kUSBVendorID));
+        dev->product_id = get_device_property(device, CFSTR(kUSBProductID));
+        get_device_name(device, dev->name, sizeof(dev->name));
+        
+        log_event("connected", dev->name, dev->vendor_id, dev->product_id);
+        
+        IOObjectRelease(device);
+        free(dev);
+    }
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
