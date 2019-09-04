@@ -147,8 +147,16 @@ static void device_added(void* refcon, io_iterator_t iterator) {
         
         log_event("connected", dev->name, dev->vendor_id, dev->product_id);
         
+        // Register for removal notification
+        IOServiceAddInterestNotification(notify_port, device,
+            kIOGeneralInterest, device_removed, dev, &dev->notification);
+        
+        rule_t* rule = find_rule(dev->vendor_id, dev->product_id);
+        if (rule && rule->on_connect[0]) {
+            run_command(rule->on_connect, dev->name, dev->vendor_id, dev->product_id);
+        }
+        
         IOObjectRelease(device);
-        free(dev);
     }
 }
 
