@@ -147,7 +147,6 @@ static void device_added(void* refcon, io_iterator_t iterator) {
         
         log_event("connected", dev->name, dev->vendor_id, dev->product_id);
         
-        // Register for removal notification
         IOServiceAddInterestNotification(notify_port, device,
             kIOGeneralInterest, device_removed, dev, &dev->notification);
         
@@ -158,6 +157,26 @@ static void device_added(void* refcon, io_iterator_t iterator) {
         
         IOObjectRelease(device);
     }
+}
+
+static int parse_config(const char* path) {
+    FILE* f = fopen(path, "r");
+    if (!f) return -1;
+    
+    char line[1024];
+    rule_t* current = NULL;
+    
+    while (fgets(line, sizeof(line), f)) {
+        // Remove newline
+        char* nl = strchr(line, '\n');
+        if (nl) *nl = '\0';
+        
+        // Skip comments and empty lines
+        if (line[0] == '#' || line[0] == '\0') continue;
+    }
+    
+    fclose(f);
+    return 0;
 }
 
 int main(int argc, char** argv) {
