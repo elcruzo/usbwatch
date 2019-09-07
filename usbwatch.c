@@ -167,12 +167,28 @@ static int parse_config(const char* path) {
     rule_t* current = NULL;
     
     while (fgets(line, sizeof(line), f)) {
-        // Remove newline
         char* nl = strchr(line, '\n');
         if (nl) *nl = '\0';
         
-        // Skip comments and empty lines
         if (line[0] == '#' || line[0] == '\0') continue;
+        
+        // Parse section header [vid:pid] or [*]
+        if (line[0] == '[') {
+            char* end = strchr(line, ']');
+            if (!end) continue;
+            *end = '\0';
+            
+            if (rule_count >= MAX_RULES) break;
+            current = &rules[rule_count++];
+            memset(current, 0, sizeof(rule_t));
+            
+            if (line[1] == '*') {
+                current->vendor_id = 0;
+                current->product_id = 0;
+            } else {
+                sscanf(line + 1, "%hx:%hx", &current->vendor_id, &current->product_id);
+            }
+        }
     }
     
     fclose(f);
