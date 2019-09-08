@@ -172,7 +172,6 @@ static int parse_config(const char* path) {
         
         if (line[0] == '#' || line[0] == '\0') continue;
         
-        // Parse section header [vid:pid] or [*]
         if (line[0] == '[') {
             char* end = strchr(line, ']');
             if (!end) continue;
@@ -187,6 +186,12 @@ static int parse_config(const char* path) {
                 current->product_id = 0;
             } else {
                 sscanf(line + 1, "%hx:%hx", &current->vendor_id, &current->product_id);
+            }
+        } else if (current) {
+            if (strncmp(line, "on_connect=", 11) == 0) {
+                strncpy(current->on_connect, line + 11, MAX_CMD_LEN - 1);
+            } else if (strncmp(line, "on_disconnect=", 14) == 0) {
+                strncpy(current->on_disconnect, line + 14, MAX_CMD_LEN - 1);
             }
         }
     }
