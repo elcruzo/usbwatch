@@ -200,6 +200,31 @@ static int parse_config(const char* path) {
     return 0;
 }
 
+static void list_devices(void) {
+    CFMutableDictionaryRef match = IOServiceMatching(kIOUSBDeviceClassName);
+    io_iterator_t iter;
+    
+    if (IOServiceGetMatchingServices(kIOMasterPortDefault, match, &iter) != KERN_SUCCESS) {
+        fprintf(stderr, "failed to get usb devices\n");
+        return;
+    }
+    
+    io_service_t device;
+    printf("connected usb devices:\n");
+    
+    while ((device = IOIteratorNext(iter))) {
+        uint16_t vid = get_device_property(device, CFSTR(kUSBVendorID));
+        uint16_t pid = get_device_property(device, CFSTR(kUSBProductID));
+        char name[256];
+        get_device_name(device, name, sizeof(name));
+        
+        printf("  %04x:%04x  %s\n", vid, pid, name);
+        IOObjectRelease(device);
+    }
+    
+    IOObjectRelease(iter);
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
