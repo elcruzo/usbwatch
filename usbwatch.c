@@ -225,6 +225,14 @@ static void list_devices(void) {
     IOObjectRelease(iter);
 }
 
+static void print_usage(const char* prog) {
+    printf("usage: %s [options]\n", prog);
+    printf("options:\n");
+    printf("  -l          list connected devices\n");
+    printf("  -c <file>   config file path\n");
+    printf("  -h          show this help\n");
+}
+
 int main(int argc, char** argv) {
     printf("usbwatch\n");
     return 0;
