@@ -234,6 +234,30 @@ static void print_usage(const char* prog) {
 }
 
 int main(int argc, char** argv) {
-    printf("usbwatch\n");
+    int opt;
+    const char* config_path = NULL;
+    int list_mode = 0;
+    
+    while ((opt = getopt(argc, argv, "lc:h")) != -1) {
+        switch (opt) {
+            case 'l':
+                list_mode = 1;
+                break;
+            case 'c':
+                config_path = optarg;
+                break;
+            case 'h':
+            default:
+                print_usage(argv[0]);
+                return 0;
+        }
+    }
+    
+    if (list_mode) {
+        list_devices();
+        return 0;
+    }
+    
+    printf("usbwatch: watching for usb events...\n");
     return 0;
 }
