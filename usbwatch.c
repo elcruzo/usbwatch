@@ -258,6 +258,10 @@ int main(int argc, char** argv) {
         return 0;
     }
     
+    // Setup signal handlers
+    signal(SIGINT, signal_handler);
+    signal(SIGTERM, signal_handler);
+    
     printf("usbwatch: watching for usb events...\n");
     return 0;
 }
