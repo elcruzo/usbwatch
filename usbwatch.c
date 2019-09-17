@@ -258,9 +258,17 @@ int main(int argc, char** argv) {
         return 0;
     }
     
-    // Setup signal handlers
     signal(SIGINT, signal_handler);
     signal(SIGTERM, signal_handler);
+    
+    // Load config if specified
+    if (config_path) {
+        if (parse_config(config_path) < 0) {
+            fprintf(stderr, "failed to load config: %s\n", config_path);
+            return 1;
+        }
+        printf("loaded %d rules from %s\n", rule_count, config_path);
+    }
     
     printf("usbwatch: watching for usb events...\n");
     return 0;
