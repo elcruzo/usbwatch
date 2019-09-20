@@ -269,12 +269,15 @@ int main(int argc, char** argv) {
         printf("loaded %d rules from %s\n", rule_count, config_path);
     }
     
-    // Create notification port
     notify_port = IONotificationPortCreate(kIOMasterPortDefault);
     if (!notify_port) {
         fprintf(stderr, "failed to create notification port\n");
         return 1;
     }
+    
+    // Add notification port to run loop
+    CFRunLoopSourceRef run_loop_source = IONotificationPortGetRunLoopSource(notify_port);
+    CFRunLoopAddSource(CFRunLoopGetCurrent(), run_loop_source, kCFRunLoopDefaultMode);
     
     printf("usbwatch: watching for usb events...\n");
     return 0;
