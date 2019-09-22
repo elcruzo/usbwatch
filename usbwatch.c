@@ -275,9 +275,18 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    // Add notification port to run loop
     CFRunLoopSourceRef run_loop_source = IONotificationPortGetRunLoopSource(notify_port);
     CFRunLoopAddSource(CFRunLoopGetCurrent(), run_loop_source, kCFRunLoopDefaultMode);
+    
+    // Register for USB device added notifications
+    CFMutableDictionaryRef match = IOServiceMatching(kIOUSBDeviceClassName);
+    kern_return_t kr = IOServiceAddMatchingNotification(notify_port,
+        kIOFirstMatchNotification, match, device_added, NULL, &added_iter);
+    
+    if (kr != KERN_SUCCESS) {
+        fprintf(stderr, "failed to register for notifications\n");
+        return 1;
+    }
     
     printf("usbwatch: watching for usb events...\n");
     return 0;
