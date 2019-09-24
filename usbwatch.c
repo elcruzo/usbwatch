@@ -42,6 +42,7 @@ static void log_event(const char* event, const char* device, uint16_t vid, uint1
 
 static void signal_handler(int sig) {
     running = 0;
+    CFRunLoopStop(CFRunLoopGetCurrent());
 }
 
 static uint16_t get_device_property(io_service_t device, CFStringRef key) {
@@ -278,7 +279,6 @@ int main(int argc, char** argv) {
     CFRunLoopSourceRef run_loop_source = IONotificationPortGetRunLoopSource(notify_port);
     CFRunLoopAddSource(CFRunLoopGetCurrent(), run_loop_source, kCFRunLoopDefaultMode);
     
-    // Register for USB device added notifications
     CFMutableDictionaryRef match = IOServiceMatching(kIOUSBDeviceClassName);
     kern_return_t kr = IOServiceAddMatchingNotification(notify_port,
         kIOFirstMatchNotification, match, device_added, NULL, &added_iter);
@@ -288,6 +288,14 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    printf("usbwatch: watching for usb events...\n");
+    // Process already connected devices
+    device_added(NULL, added_iter);
+    
+    printf("usbwatch: watching for usb events... (ctrl-c to quit)\n");
+    
+    // Run the event loop
+    CFRunLoopRun();
+    
+    printf("\nusbwatch: shutting down\n");
     return 0;
 }
