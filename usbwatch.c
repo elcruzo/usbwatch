@@ -288,13 +288,15 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    // Process already connected devices
     device_added(NULL, added_iter);
     
     printf("usbwatch: watching for usb events... (ctrl-c to quit)\n");
     
-    // Run the event loop
     CFRunLoopRun();
+    
+    // Cleanup
+    IOObjectRelease(added_iter);
+    IONotificationPortDestroy(notify_port);
     
     printf("\nusbwatch: shutting down\n");
     return 0;
