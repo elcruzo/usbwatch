@@ -141,6 +141,10 @@ static void device_added(void* refcon, io_iterator_t iterator) {
     
     while ((device = IOIteratorNext(iterator))) {
         device_t* dev = calloc(1, sizeof(device_t));
+        if (!dev) {
+            IOObjectRelease(device);
+            continue;
+        }
         
         dev->vendor_id = get_device_property(device, CFSTR(kUSBVendorID));
         dev->product_id = get_device_property(device, CFSTR(kUSBProductID));
@@ -294,7 +298,6 @@ int main(int argc, char** argv) {
     
     CFRunLoopRun();
     
-    // Cleanup
     IOObjectRelease(added_iter);
     IONotificationPortDestroy(notify_port);
     
