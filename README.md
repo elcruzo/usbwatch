@@ -15,3 +15,11 @@ make
 ```
 sudo make install
 ```
+
+## usage
+
+```
+./usbwatch -l              # list connected devices
+./usbwatch                 # watch events
+./usbwatch -c config.txt   # use custom config
+```
