@@ -1,0 +1,3 @@
+# lock screen when yubikey removed
+[1050:0407]
+on_disconnect=/usr/bin/pmset displaysleepnow
