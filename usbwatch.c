@@ -122,6 +122,7 @@ static void run_command(const char* cmd, const char* device, uint16_t vid, uint1
 static void device_removed(void* refcon, io_service_t service,
                            natural_t type, void* arg) {
     device_t* dev = (device_t*)refcon;
+    if (!dev) return;
     
     if (type == kIOMessageServiceIsTerminated) {
         log_event("disconnected", dev->name, dev->vendor_id, dev->product_id);
