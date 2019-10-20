@@ -31,6 +31,7 @@ static int rule_count = 0;
 static IONotificationPortRef notify_port;
 static io_iterator_t added_iter;
 static volatile sig_atomic_t running = 1;
+static int debug_mode = 0;
 
 static void log_event(const char* event, const char* device, uint16_t vid, uint16_t pid) {
     time_t now = time(NULL);
@@ -38,6 +39,16 @@ static void log_event(const char* event, const char* device, uint16_t vid, uint1
     printf("[%02d:%02d:%02d] %s: %s (vid=%04x pid=%04x)\n",
            t->tm_hour, t->tm_min, t->tm_sec, event, device, vid, pid);
     fflush(stdout);
+}
+
+static void debug_log(const char* fmt, ...) {
+    if (!debug_mode) return;
+    va_list args;
+    va_start(args, fmt);
+    fprintf(stderr, "[debug] ");
+    vfprintf(stderr, fmt, args);
+    fprintf(stderr, "\n");
+    va_end(args);
 }
 
 static void signal_handler(int sig) {
@@ -116,6 +127,7 @@ static void expand_variables(const char* cmd, char* out, size_t len,
 static void run_command(const char* cmd, const char* device, uint16_t vid, uint16_t pid) {
     char expanded[MAX_CMD_LEN];
     expand_variables(cmd, expanded, sizeof(expanded), device, vid, pid);
+    debug_log("running: %s", expanded);
     system(expanded);
 }
 
@@ -236,6 +248,7 @@ static void print_usage(const char* prog) {
     printf("options:\n");
     printf("  -l          list connected devices\n");
     printf("  -c <file>   config file path\n");
+    printf("  -d          debug mode\n");
     printf("  -h          show this help\n");
 }
 
@@ -244,13 +257,16 @@ int main(int argc, char** argv) {
     const char* config_path = NULL;
     int list_mode = 0;
     
-    while ((opt = getopt(argc, argv, "lc:h")) != -1) {
+    while ((opt = getopt(argc, argv, "lc:dh")) != -1) {
         switch (opt) {
             case 'l':
                 list_mode = 1;
                 break;
             case 'c':
                 config_path = optarg;
+                break;
+            case 'd':
+                debug_mode = 1;
                 break;
             case 'h':
             default:
