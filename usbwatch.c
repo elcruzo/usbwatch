@@ -12,6 +12,7 @@
 
 #define MAX_RULES 64
 #define MAX_CMD_LEN 512
+#define VERSION "1.0.0"
 
 typedef struct {
     uint16_t vendor_id;
@@ -250,6 +251,7 @@ static void print_usage(const char* prog) {
     printf("  -l          list connected devices\n");
     printf("  -c <file>   config file path\n");
     printf("  -d          debug mode\n");
+    printf("  -v          show version\n");
     printf("  -h          show this help\n");
 }
 
@@ -258,7 +260,7 @@ int main(int argc, char** argv) {
     const char* config_path = NULL;
     int list_mode = 0;
     
-    while ((opt = getopt(argc, argv, "lc:dh")) != -1) {
+    while ((opt = getopt(argc, argv, "lc:dvh")) != -1) {
         switch (opt) {
             case 'l':
                 list_mode = 1;
@@ -269,6 +271,9 @@ int main(int argc, char** argv) {
             case 'd':
                 debug_mode = 1;
                 break;
+            case 'v':
+                printf("usbwatch %s\n", VERSION);
+                return 0;
             case 'h':
             default:
                 print_usage(argv[0]);
