@@ -4,6 +4,8 @@ FRAMEWORKS = -framework CoreFoundation -framework IOKit
 TARGET = usbwatch
 PREFIX = /usr/local
 
+.PHONY: all clean install
+
 all: $(TARGET)
 
 $(TARGET): usbwatch.c
