@@ -23,3 +23,18 @@ sudo make install
 ./usbwatch                 # watch events
 ./usbwatch -c config.txt   # use custom config
 ```
+
+## config format
+
+```
+# comment
+[vendor_id:product_id]
+on_connect=command
+on_disconnect=command
+
+# wildcard matches all devices
+[*]
+on_connect=echo "${DEVICE} connected"
+```
+
+variables: `${DEVICE}`, `${VID}`, `${PID}`
