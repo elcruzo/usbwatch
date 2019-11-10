@@ -9,6 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <time.h>
+#include <errno.h>
 
 #define MAX_RULES 64
 #define MAX_CMD_LEN 512
@@ -181,7 +182,10 @@ static void device_added(void* refcon, io_iterator_t iterator) {
 
 static int parse_config(const char* path) {
     FILE* f = fopen(path, "r");
-    if (!f) return -1;
+    if (!f) {
+        fprintf(stderr, "cannot open config: %s (%s)\n", path, strerror(errno));
+        return -1;
+    }
     
     char line[1024];
     rule_t* current = NULL;
@@ -291,7 +295,6 @@ int main(int argc, char** argv) {
     
     if (config_path) {
         if (parse_config(config_path) < 0) {
-            fprintf(stderr, "failed to load config: %s\n", config_path);
             return 1;
         }
         printf("loaded %d rules from %s\n", rule_count, config_path);
