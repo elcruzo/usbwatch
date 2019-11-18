@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <errno.h>
+#include <ctype.h>
 
 #define MAX_RULES 64
 #define MAX_CMD_LEN 512
@@ -180,6 +181,11 @@ static void device_added(void* refcon, io_iterator_t iterator) {
     }
 }
 
+static char* skip_whitespace(char* s) {
+    while (*s && isspace(*s)) s++;
+    return s;
+}
+
 static int parse_config(const char* path) {
     FILE* f = fopen(path, "r");
     if (!f) {
@@ -194,10 +200,11 @@ static int parse_config(const char* path) {
         char* nl = strchr(line, '\n');
         if (nl) *nl = '\0';
         
-        if (line[0] == '#' || line[0] == '\0') continue;
+        char* p = skip_whitespace(line);
+        if (p[0] == '#' || p[0] == '\0') continue;
         
-        if (line[0] == '[') {
-            char* end = strchr(line, ']');
+        if (p[0] == '[') {
+            char* end = strchr(p, ']');
             if (!end) continue;
             *end = '\0';
             
@@ -205,17 +212,17 @@ static int parse_config(const char* path) {
             current = &rules[rule_count++];
             memset(current, 0, sizeof(rule_t));
             
-            if (line[1] == '*') {
+            if (p[1] == '*') {
                 current->vendor_id = 0;
                 current->product_id = 0;
             } else {
-                sscanf(line + 1, "%hx:%hx", &current->vendor_id, &current->product_id);
+                sscanf(p + 1, "%hx:%hx", &current->vendor_id, &current->product_id);
             }
         } else if (current) {
-            if (strncmp(line, "on_connect=", 11) == 0) {
-                strncpy(current->on_connect, line + 11, MAX_CMD_LEN - 1);
-            } else if (strncmp(line, "on_disconnect=", 14) == 0) {
-                strncpy(current->on_disconnect, line + 14, MAX_CMD_LEN - 1);
+            if (strncmp(p, "on_connect=", 11) == 0) {
+                strncpy(current->on_connect, p + 11, MAX_CMD_LEN - 1);
+            } else if (strncmp(p, "on_disconnect=", 14) == 0) {
+                strncpy(current->on_disconnect, p + 14, MAX_CMD_LEN - 1);
             }
         }
     }
