@@ -36,8 +36,10 @@ static IONotificationPortRef notify_port;
 static io_iterator_t added_iter;
 static volatile sig_atomic_t running = 1;
 static int debug_mode = 0;
+static int quiet_mode = 0;
 
 static void log_event(const char* event, const char* device, uint16_t vid, uint16_t pid) {
+    if (quiet_mode) return;
     time_t now = time(NULL);
     struct tm* t = localtime(&now);
     printf("[%02d:%02d:%02d] %s: %s (vid=%04x pid=%04x)\n",
@@ -262,6 +264,7 @@ static void print_usage(const char* prog) {
     printf("  -l          list connected devices\n");
     printf("  -c <file>   config file path\n");
     printf("  -d          debug mode\n");
+    printf("  -q          quiet mode (no event logging)\n");
     printf("  -v          show version\n");
     printf("  -h          show this help\n");
 }
@@ -271,7 +274,7 @@ int main(int argc, char** argv) {
     const char* config_path = NULL;
     int list_mode = 0;
     
-    while ((opt = getopt(argc, argv, "lc:dvh")) != -1) {
+    while ((opt = getopt(argc, argv, "lc:dqvh")) != -1) {
         switch (opt) {
             case 'l':
                 list_mode = 1;
@@ -281,6 +284,9 @@ int main(int argc, char** argv) {
                 break;
             case 'd':
                 debug_mode = 1;
+                break;
+            case 'q':
+                quiet_mode = 1;
                 break;
             case 'v':
                 printf("usbwatch %s\n", VERSION);
@@ -304,7 +310,9 @@ int main(int argc, char** argv) {
         if (parse_config(config_path) < 0) {
             return 1;
         }
-        printf("loaded %d rules from %s\n", rule_count, config_path);
+        if (!quiet_mode) {
+            printf("loaded %d rules from %s\n", rule_count, config_path);
+        }
     }
     
     notify_port = IONotificationPortCreate(kIOMasterPortDefault);
@@ -327,13 +335,17 @@ int main(int argc, char** argv) {
     
     device_added(NULL, added_iter);
     
-    printf("usbwatch: watching for usb events... (ctrl-c to quit)\n");
+    if (!quiet_mode) {
+        printf("usbwatch: watching for usb events... (ctrl-c to quit)\n");
+    }
     
     CFRunLoopRun();
     
     IOObjectRelease(added_iter);
     IONotificationPortDestroy(notify_port);
     
-    printf("\nusbwatch: shutting down\n");
+    if (!quiet_mode) {
+        printf("\nusbwatch: shutting down\n");
+    }
     return 0;
 }
