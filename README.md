@@ -22,6 +22,8 @@ sudo make install
 ./usbwatch -l              # list connected devices
 ./usbwatch                 # watch events
 ./usbwatch -c config.txt   # use custom config
+./usbwatch -q              # quiet mode
+./usbwatch -d              # debug mode
 ```
 
 ## config format
