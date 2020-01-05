@@ -188,6 +188,13 @@ static char* skip_whitespace(char* s) {
     return s;
 }
 
+static void strip_line(char* line) {
+    char* nl = strchr(line, '\n');
+    if (nl) *nl = '\0';
+    char* cr = strchr(line, '\r');
+    if (cr) *cr = '\0';
+}
+
 static int parse_config(const char* path) {
     FILE* f = fopen(path, "r");
     if (!f) {
@@ -199,8 +206,7 @@ static int parse_config(const char* path) {
     rule_t* current = NULL;
     
     while (fgets(line, sizeof(line), f)) {
-        char* nl = strchr(line, '\n');
-        if (nl) *nl = '\0';
+        strip_line(line);
         
         char* p = skip_whitespace(line);
         if (p[0] == '#' || p[0] == '\0') continue;
