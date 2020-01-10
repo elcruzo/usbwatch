@@ -14,7 +14,7 @@
 
 #define MAX_RULES 64
 #define MAX_CMD_LEN 512
-#define VERSION "1.0.0"
+#define VERSION "1.0.1"
 
 typedef struct {
     uint16_t vendor_id;
